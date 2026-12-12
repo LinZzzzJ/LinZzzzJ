@@ -4,14 +4,18 @@
 
 <samp>Think Deep. Automate the Rest.</samp>
 
+I work on hardware, signal and power integrity, and detector data analysis with MATLAB and Python.
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/stack-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/stack-light.svg" width="100%" align="top" alt="Languages: MATLAB, Python, TypeScript, JavaScript, HTML, CSS. Tools &amp; data: SQLite, Git, Node.js. Hardware: ARM, FPGA, Linux, Hardware. Signal &amp; power: SI Simulation, PI Simulation, High-Speed Signals, Signal integrity, Power design. Interfaces: PCIe, USB, MIPI"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-projects-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-projects-light.svg" width="100%" align="top" alt="Projects"></picture>
 
 <pre><a
-href="https://github.com/LinZzzzJ/FitTrack"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/FitTrack-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/FitTrack-light.svg" width="248" title="FitTrack: Local-first fitness logs with AI assistance and trend analysis." align="top" alt="FitTrack: Local-first fitness logs with AI assistance and trend analysis."></picture></a>
+href="https://github.com/LinZzzzJ/FitTrack"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/FitTrack-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/FitTrack-light.svg" width="248" title="FitTrack: Local-first meal, workout, and body logs with AI assistance and trend charts." align="top" alt="FitTrack: Local-first meal, workout, and body logs with AI assistance and trend charts."></picture></a>
 <a
-href="https://github.com/LinZzzzJ/signal-weekly"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/signal-weekly-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/signal-weekly-light.svg" width="248" title="signal-weekly: Chinese weekly digest of GitHub trending projects and technology news." align="top" alt="signal-weekly: Chinese weekly digest of GitHub trending projects and technology news."></picture></a></pre>
+href="https://github.com/LinZzzzJ/signal-weekly"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/signal-weekly-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/signal-weekly-light.svg" width="248" title="signal-weekly: Chinese tech digest and weekly GitHub Trending ranked by new stars." align="top" alt="signal-weekly: Chinese tech digest and weekly GitHub Trending ranked by new stars."></picture></a></pre>
+
+FitTrack downloads · [Windows portable v0.4.0](https://github.com/LinZzzzJ/FitTrack/releases/tag/v0.4.0) · [Android prerelease v0.4.0-android.1](https://github.com/LinZzzzJ/FitTrack/releases/tag/v0.4.0-android.1)
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-forks-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-forks-light.svg" width="100%" align="top" alt="Forks"></picture>
 

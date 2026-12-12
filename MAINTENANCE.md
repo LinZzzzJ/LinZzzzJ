@@ -6,7 +6,7 @@ section rules, project shelf, language chart and four-column fork tiles.
 
 ## Editing and previewing
 
-Edit the name, motto, `STACK`, `PROJECTS` and `FORKS` in `scripts/render.py`, then run:
+Edit the profile copy, `STACK`, `PROJECTS` and `FORKS` in `scripts/render.py`, then run:
 
 ```sh
 python3 scripts/render.py
@@ -22,12 +22,15 @@ the ignored `dist/` directory. README image URLs point to the `output` branch, s
 new visuals become visible on GitHub after the workflow publishes them. Local
 SVGs can be opened directly for inspection.
 
-The name is **LinZzzzJ**. The introduction is **Think Deep. Automate the Rest.**
+The name is **LinZzzzJ**. The motto is **Think Deep. Automate the Rest.** The
+introduction covers hardware, signal and power integrity, and detector data analysis.
 The skills rows retain the existing languages, SQLite, hardware platforms and
 workflow tools, remove PowerShell, Svelte, FastAPI, ECharts, HDF5 and Windows, and
 add PI/SI simulation, high-speed signals, PCIe, USB and MIPI. Do not add private
 research links or experimental information. The selected public projects are
-**FitTrack** and **signal-weekly**; the profile repository itself stays excluded.
+**FitTrack** and **signal-weekly**. The profile repository itself stays excluded.
+The FitTrack download links in `readme_md` identify the stable Windows release
+and the Android prerelease.
 
 The **Forks** section uses the reference project's display rules. `FORKS` maps
 category names to this account's fork repository names, in display order. The
