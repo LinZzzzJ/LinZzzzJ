@@ -568,7 +568,8 @@ def render(owned, activity=None):
 def main():
     # Finish API requests and rendering before replacing local generated files.
     snapshot = BUILD / "public-data.json"
-    activity = json.loads(snapshot.read_text()) if os.environ.get("GITHUB_ACTIONS") == "true" else None
+    activity = (json.loads(snapshot.read_text())
+                if os.environ.get("GITHUB_ACTIONS") == "true" and snapshot.exists() else None)
     outputs, readme = render(owned_repos(), activity)
     BUILD.mkdir(parents=True, exist_ok=True)
     for rel, content in outputs.items():
