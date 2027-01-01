@@ -1,36 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="70" viewBox="0 0 840 70" role="img" aria-label="Languages">
 <title>Languages</title>
 <defs><style>.m{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}.s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'Noto Sans',sans-serif}</style></defs>
-<rect x="0.00" y="4" width="337.92" height="10" rx="2" fill="#3572A5"/>
-<rect x="340.92" y="4" width="305.84" height="10" rx="2" fill="#3178c6"/>
-<rect x="649.76" y="4" width="91.67" height="10" rx="2" fill="#ff3e00"/>
-<rect x="744.43" y="4" width="62.50" height="10" rx="2" fill="#663399"/>
-<rect x="809.94" y="4" width="6.78" height="10" rx="2" fill="#e34c26"/>
-<rect x="819.72" y="4" width="4.79" height="10" rx="2" fill="#b07219"/>
-<rect x="827.51" y="4" width="3.58" height="10" rx="2" fill="#7355dd"/>
-<rect x="834.09" y="4" width="5.91" height="10" rx="2" fill="#8c959f"/>
+<rect x="0.00" y="4" width="339.11" height="10" rx="2" fill="#3572A5"/>
+<rect x="342.11" y="4" width="309.23" height="10" rx="2" fill="#3178c6"/>
+<rect x="654.34" y="4" width="82.40" height="10" rx="2" fill="#ff3e00"/>
+<rect x="739.73" y="4" width="68.42" height="10" rx="2" fill="#663399"/>
+<rect x="811.15" y="4" width="6.10" height="10" rx="2" fill="#e34c26"/>
+<rect x="820.25" y="4" width="4.30" height="10" rx="2" fill="#b07219"/>
+<rect x="827.56" y="4" width="3.22" height="10" rx="2" fill="#7355dd"/>
+<rect x="833.78" y="4" width="6.22" height="10" rx="2" fill="#8c959f"/>
 <rect x="0.0" y="31.0" width="10" height="10" rx="2" fill="#3572A5" stroke="#1d1d1f" stroke-opacity=".12"/>
 <text class="m" x="18.0" y="40.0" font-size="12" fill="#1d1d1f">Python</text>
-<text class="m" x="182.0" y="40.0" font-size="12" fill="#575760" text-anchor="end">41.3%</text>
+<text class="m" x="182.0" y="40.0" font-size="12" fill="#575760" text-anchor="end">41.4%</text>
 <rect x="210.0" y="31.0" width="10" height="10" rx="2" fill="#3178c6" stroke="#1d1d1f" stroke-opacity=".12"/>
 <text class="m" x="228.0" y="40.0" font-size="12" fill="#1d1d1f">TypeScript</text>
-<text class="m" x="392.0" y="40.0" font-size="12" fill="#575760" text-anchor="end">37.3%</text>
+<text class="m" x="392.0" y="40.0" font-size="12" fill="#575760" text-anchor="end">37.8%</text>
 <rect x="420.0" y="31.0" width="10" height="10" rx="2" fill="#ff3e00" stroke="#1d1d1f" stroke-opacity=".12"/>
 <text class="m" x="438.0" y="40.0" font-size="12" fill="#1d1d1f">Svelte</text>
-<text class="m" x="602.0" y="40.0" font-size="12" fill="#575760" text-anchor="end">11.2%</text>
+<text class="m" x="602.0" y="40.0" font-size="12" fill="#575760" text-anchor="end">10.1%</text>
 <rect x="630.0" y="31.0" width="10" height="10" rx="2" fill="#663399" stroke="#1d1d1f" stroke-opacity=".12"/>
 <text class="m" x="648.0" y="40.0" font-size="12" fill="#1d1d1f">CSS</text>
-<text class="m" x="812.0" y="40.0" font-size="12" fill="#575760" text-anchor="end">7.6%</text>
+<text class="m" x="812.0" y="40.0" font-size="12" fill="#575760" text-anchor="end">8.4%</text>
 <rect x="0.0" y="55.0" width="10" height="10" rx="2" fill="#e34c26" stroke="#1d1d1f" stroke-opacity=".12"/>
 <text class="m" x="18.0" y="64.0" font-size="12" fill="#1d1d1f">HTML</text>
-<text class="m" x="182.0" y="64.0" font-size="12" fill="#575760" text-anchor="end">0.8%</text>
+<text class="m" x="182.0" y="64.0" font-size="12" fill="#575760" text-anchor="end">0.7%</text>
 <rect x="210.0" y="55.0" width="10" height="10" rx="2" fill="#b07219" stroke="#1d1d1f" stroke-opacity=".12"/>
 <text class="m" x="228.0" y="64.0" font-size="12" fill="#1d1d1f">Java</text>
-<text class="m" x="392.0" y="64.0" font-size="12" fill="#575760" text-anchor="end">0.6%</text>
+<text class="m" x="392.0" y="64.0" font-size="12" fill="#575760" text-anchor="end">0.5%</text>
 <rect x="420.0" y="55.0" width="10" height="10" rx="2" fill="#7355dd" stroke="#1d1d1f" stroke-opacity=".12"/>
 <text class="m" x="438.0" y="64.0" font-size="12" fill="#1d1d1f">C#</text>
 <text class="m" x="602.0" y="64.0" font-size="12" fill="#575760" text-anchor="end">0.4%</text>
 <rect x="630.0" y="55.0" width="10" height="10" rx="2" fill="#8c959f" stroke="#1d1d1f" stroke-opacity=".12"/>
 <text class="m" x="648.0" y="64.0" font-size="12" fill="#1d1d1f">Other</text>
-<text class="m" x="812.0" y="64.0" font-size="12" fill="#575760" text-anchor="end">0.7%</text>
+<text class="m" x="812.0" y="64.0" font-size="12" fill="#575760" text-anchor="end">0.8%</text>
 </svg>
