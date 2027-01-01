@@ -13,8 +13,9 @@ from xml.etree import ElementTree as ET
 import render
 
 
-def repo(name="FitTrack", **overrides):
-    return {"name": name, "private": False, "fork": False,
+def repo(name="Balance", **overrides):
+    ids = {"Balance": 1426006424, "Probe": 1519777041}
+    return {"name": name, "id": ids.get(name, 1), "private": False, "fork": False,
             "owner": {"login": render.USER}, "language": "Python",
             "stargazers_count": 2, "forks_count": 1, **overrides}
 
@@ -22,17 +23,37 @@ def repo(name="FitTrack", **overrides):
 class ProfileRenderingTests(unittest.TestCase):
     def test_public_projects_exclude_forks_profile_private_and_other_owners(self):
         repos = [repo(), repo(render.USER), repo("Fork", fork=True),
-                 repo("signal-weekly"), repo("Private", private=True),
+                 repo("Probe"), repo("Private", private=True),
                  repo("Other", owner={"login": "other"})]
-        self.assertEqual(list(render.public_projects(repos)), ["FitTrack", "signal-weekly"])
+        self.assertEqual(list(render.public_projects(repos)), ["Balance", "Probe"])
 
     def test_profile_repository_never_appears_in_project_cards(self):
         with patch.object(render, "get", return_value={"Python": 1}), patch.object(render, "warn"):
-            outputs, readme = render.render([repo(), repo("signal-weekly", language="TypeScript")])
-        self.assertIn("projects/FitTrack-light.svg", outputs)
-        self.assertIn("projects/signal-weekly-light.svg", outputs)
+            outputs, readme = render.render([repo(), repo("Probe", language="TypeScript")])
+        self.assertIn("projects/Balance-light.svg", outputs)
+        self.assertIn("projects/Probe-light.svg", outputs)
         self.assertNotIn("projects/LinZzzzJ", readme)
         self.assertNotIn('href="https://github.com/LinZzzzJ/LinZzzzJ"', readme)
+
+    def test_renames_follow_repository_id_and_private_projects_lose_downloads(self):
+        owned = [repo("Renamed", id=repo()["id"]), repo("Balance", id=99),
+                 repo("Probe", private=True)]
+        with patch.object(render, "language_shares", return_value=[]), patch.object(render, "warn"):
+            outputs, readme = render.render(owned)
+        self.assertIn("projects/Renamed-light.svg", outputs)
+        self.assertIn("/Renamed/releases/tag/v0.4.0", readme)
+        self.assertNotIn("Balance", readme)
+        self.assertNotIn("Probe", readme)
+        self.assertIn(">1</text>", outputs["section-projects-light.svg"])
+
+    def test_no_highlights_keeps_other_sections_and_manifest_consistent(self):
+        with patch.object(render, "get", return_value={"Python": 1}), patch.object(render, "warn"):
+            outputs, readme = render.render([repo("Other")])
+        self.assertNotIn("section-projects", readme)
+        self.assertNotIn("/releases/", readme)
+        self.assertIn("languages-light.svg", readme)
+        references = set(re.findall(re.escape(render.IMAGES) + r'([^"\s<>]+\.svg)', readme))
+        self.assertEqual(references, set(outputs) | set(render.SNAKES))
 
     def test_public_repo_pagination_and_private_metadata_guard(self):
         with patch.object(render, "get", side_effect=[[repo()] * 100, [repo("Second")]]) as get:
@@ -56,15 +77,15 @@ class ProfileRenderingTests(unittest.TestCase):
     def test_generated_readme_references_complete_themed_svg_set(self):
         with patch.object(render, "get", return_value={"Python": 3, "Svelte": 1}), \
              patch.object(render, "warn"):
-            outputs, readme = render.render([repo(), repo("signal-weekly", language="TypeScript")])
+            outputs, readme = render.render([repo(), repo("Probe", language="TypeScript")])
         references = set(re.findall(re.escape(render.IMAGES) + r'([^"\s<>]+\.svg)', readme))
         self.assertEqual(references, set(outputs) | set(render.SNAKES))
         self.assertEqual(readme.count(render.MOTTO), 1)
         self.assertIn(f'alt="{render.NAME}"', readme)
         self.assertIn(f'>{render.NAME}</text>', outputs["name-light.svg"])
         self.assertIn(f'>{render.NAME}</text>', outputs["name-dark.svg"])
-        self.assertIn(f"https://github.com/{render.USER}/FitTrack", readme)
-        self.assertIn(f"https://github.com/{render.USER}/signal-weekly", readme)
+        self.assertIn(f"https://github.com/{render.USER}/Balance", readme)
+        self.assertIn(f"https://github.com/{render.USER}/Probe", readme)
         self.assertNotIn("zeroherolin", readme)
         self.assertNotIn("stats-", readme)
         self.assertNotIn("mailto:", readme)
@@ -130,7 +151,7 @@ class ProfileRenderingTests(unittest.TestCase):
             (dist / "assets.json").write_text('["previous.svg"]')
             error = urllib.error.URLError("fixture unavailable")
             with patch.object(render, "README", readme), patch.object(render, "BUILD", dist), \
-                 patch.object(render, "owned_repos", return_value=[repo(), repo("signal-weekly")]), \
+                 patch.object(render, "owned_repos", return_value=[repo(), repo("Probe")]), \
                  patch.object(render, "get", side_effect=error):
                 with self.assertRaises(urllib.error.URLError):
                     render.main()
@@ -162,7 +183,7 @@ class ForkRenderingTests(unittest.TestCase):
 
     def test_agent_fork_link_count_themes_and_complete_image_references(self):
         def get(url):
-            if url.endswith("/FitTrack/languages") or url.endswith("/signal-weekly/languages"):
+            if url.endswith("/Balance/languages") or url.endswith("/Probe/languages"):
                 return {"Python": 10}
             if "/compare/" in url:
                 return {"ahead_by": 0, "behind_by": 99}
@@ -171,7 +192,7 @@ class ForkRenderingTests(unittest.TestCase):
             self.fail(f"unexpected API request: {url}")
 
         with patch.object(render, "get", side_effect=get), patch.object(render, "warn"):
-            outputs, readme = render.render([repo(), repo("signal-weekly"), self.metadata()])
+            outputs, readme = render.render([repo(), repo("Probe"), self.metadata()])
         references = set(re.findall(re.escape(render.IMAGES) + r'([^"\s<>]+\.svg)', readme))
         self.assertEqual(references, set(outputs) | set(render.SNAKES))
         self.assertEqual(readme.count('href="https://github.com/LinZzzzJ/dsh-purge"'), 1)
@@ -208,7 +229,7 @@ class ForkRenderingTests(unittest.TestCase):
 
     def test_new_forks_are_grouped_by_category_and_agent_is_renamed(self):
         def get(url):
-            if url.endswith("/FitTrack/languages") or url.endswith("/signal-weekly/languages"):
+            if url.endswith("/Balance/languages") or url.endswith("/Probe/languages"):
                 return {"Python": 10}
             if "/compare/" in url:
                 return {"ahead_by": 0, "behind_by": 0}
@@ -222,8 +243,8 @@ class ForkRenderingTests(unittest.TestCase):
             if url.endswith("/hindsight_linzzzzj"):
                 return {"name": "hindsight_linzzzzj", "private": False, "fork": True,
                         "owner": {"login": render.USER}, "default_branch": "main",
-                        "parent": {"private": False, "full_name": "vectorize-io/hindsight",
-                                   "owner": {"login": "vectorize-io"}, "default_branch": "main"}}
+                        "parent": {"private": False, "full_name": "hindsightai/hindsight",
+                                   "owner": {"login": "hindsightai"}, "default_branch": "main"}}
             if url.endswith("/brushgraft_enhance"):
                 return {"name": "brushgraft_enhance", "private": False, "fork": True,
                         "owner": {"login": render.USER}, "default_branch": "main",
@@ -238,13 +259,13 @@ class ForkRenderingTests(unittest.TestCase):
 
         with patch.object(render, "get", side_effect=get):
             outputs, readme = render.render([
-                repo(), repo("signal-weekly"), self.metadata(),
+                repo(), repo("Probe"), self.metadata(),
                 repo("openGym_FitTrack", fork=True, default_branch="main", parent={
                     "private": False, "full_name": "DuarteSantos8/openGym",
                     "owner": {"login": "DuarteSantos8"}, "default_branch": "main"}),
                 repo("hindsight_linzzzzj", fork=True, default_branch="main", parent={
-                    "private": False, "full_name": "vectorize-io/hindsight",
-                    "owner": {"login": "vectorize-io"}, "default_branch": "main"}),
+                    "private": False, "full_name": "hindsightai/hindsight",
+                    "owner": {"login": "hindsightai"}, "default_branch": "main"}),
                 repo("brushgraft_enhance", fork=True, default_branch="main", parent={
                     "private": False, "full_name": "zeroherolin/brushgraft",
                     "owner": {"login": "zeroherolin"}, "default_branch": "main"}),
@@ -255,7 +276,7 @@ class ForkRenderingTests(unittest.TestCase):
         self.assertIn('href="https://github.com/LinZzzzJ/openGym_FitTrack"', readme)
         self.assertIn("openGym_FitTrack, a fork of DuarteSantos8/openGym", readme)
         self.assertIn('href="https://github.com/LinZzzzJ/hindsight_linzzzzj"', readme)
-        self.assertIn("hindsight_linzzzzj, a fork of vectorize-io/hindsight", readme)
+        self.assertIn("hindsight_linzzzzj, a fork of hindsightai/hindsight", readme)
         self.assertIn('href="https://github.com/LinZzzzJ/brushgraft_enhance"', readme)
         self.assertIn("brushgraft_enhance, a fork of zeroherolin/brushgraft", readme)
         self.assertIn('href="https://github.com/LinZzzzJ/rea_linzzzzj"', readme)
@@ -290,7 +311,7 @@ class ForkRenderingTests(unittest.TestCase):
 
     def test_no_unused_padding_asset_for_full_grid_and_private_forks_excluded(self):
         config = [(f"Category{i}", [f"fork{i}"]) for i in range(4)]
-        owned = [repo(), repo("signal-weekly")] + [repo(f"fork{i}", fork=True) for i in range(4)]
+        owned = [repo(), repo("Probe")] + [repo(f"fork{i}", fork=True) for i in range(4)]
         owned += [repo("private-fork", fork=True, private=True),
                   repo("other-fork", fork=True, owner={"login": "other"})]
         with patch.object(render, "FORKS", config), \
@@ -311,7 +332,7 @@ class ForkRenderingTests(unittest.TestCase):
         data["parent"]["default_branch"] = "upstream/main"
         with patch.object(render, "get", side_effect=[data, {"ahead_by": 5, "behind_by": 123}]) as get:
             self.assertEqual(render.fork_status("dsh-purge"), ("mmparko/dsh-purge", 5))
-        self.assertTrue(get.call_args.args[0].endswith("/compare/work%2Fbranch...mmparko:upstream%2Fmain"))
+        self.assertTrue(get.call_args.args[0].endswith("/compare/work%2Fbranch...mmparko:upstream%2Fmain?per_page=1"))
         for count in (-1, None, True, "5"):
             with self.subTest(count=count), patch.object(render, "warn"), \
                  patch.object(render, "get", side_effect=[self.metadata(), {"ahead_by": count}]):
@@ -333,7 +354,7 @@ class ForkRenderingTests(unittest.TestCase):
         with patch.object(render, "FORKS", [("Agent", ["dsh-purge", "second"])]), \
              patch.object(render, "language_shares", return_value=[]), \
              patch.object(render, "fork_status", side_effect=lambda name: (None, None) if name == "dsh-purge" else ("upstream/second", 0)):
-            outputs, readme = render.render([repo(), repo("signal-weekly"), repo("dsh-purge", fork=True), repo("second", fork=True)])
+            outputs, readme = render.render([repo(), repo("Probe"), repo("dsh-purge", fork=True), repo("second", fork=True)])
         self.assertIn("sync status unavailable", outputs["forks/dsh-purge-light.svg"])
         self.assertIn("up to date with upstream", outputs["forks/second-light.svg"])
         self.assertIn('href="https://github.com/LinZzzzJ/dsh-purge"', readme)

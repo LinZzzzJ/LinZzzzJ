@@ -17,6 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -37,14 +38,23 @@ WIDTH = 840  # canvas of full-width images, about the width of a profile README
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 
-# Projects in shelf order: (public repository, area, description).
-PROJECTS = [
-    ("FitTrack", "App",
-     "Local-first meal, workout, and body logs with AI assistance and trend charts."),
-    ("signal-weekly", "Web",
-     "Chinese tech digest and weekly GitHub Trending ranked by new stars."),
-]
-FITTRACK_RELEASES = f"https://github.com/{USER}/FitTrack/releases/tag"
+@dataclass(frozen=True)
+class Highlight:
+    area: str
+    description: str
+    downloads: tuple[tuple[str, str], ...]
+
+
+# GitHub repository IDs survive renames. Resolve names only from public projects.
+PROJECTS = {
+    1519777041: Highlight(  # Probe
+        "Hardware", "Find PCB test points, check readings and trace faults with guided measurements.",
+        (("Windows portable", "latest"),)),
+    1426006424: Highlight(  # Balance
+        "App", "A local-first health journal for meals, workouts and body trends with AI assistance.",
+        (("Windows portable v0.4.0", "tag/v0.4.0"),
+         ("Android prerelease v0.4.0-android.1", "tag/v0.4.0-android.1"))),
+}
 
 # Each category is a column; four categories form a block. Learning and
 # Uncategorized instead fill all columns row by row, matching the reference.
@@ -235,7 +245,6 @@ def render_section(title, count, hint, t, hint_icon=None):
 # -- project cards -------------------------------------------------------------
 
 CARD_W, CARD_H, CARD_GAP = 236, 141, 12
-SHELF_ROWS = min(2, len(PROJECTS))  # retain shelf order without an empty second row
 
 
 def render_project(name, area, desc, repo, gap_below, t):
@@ -361,13 +370,13 @@ def picture(path, alt, width=None, tooltip=False):
             f'<img src="{IMAGES}{path}-light.svg"{extra} align="top" alt="{attr(alt)}"></picture>')
 
 
-def shelf_html():
+def shelf_html(projects, row_count):
     # Inside <pre> whitespace shows: each shelf row is one line, and tags only
     # break lines inside themselves.
     rows = ["".join(f'<a\nhref="https://github.com/{USER}/{name}">'
-                    f'{picture(f"projects/{name}", f"{name}: {desc}", CARD_W + CARD_GAP, tooltip=True)}</a>'
-                    for name, _, desc in PROJECTS[row::SHELF_ROWS])
-            for row in range(SHELF_ROWS)]
+                    f'{picture(f"projects/{name}", f"{name}: {project.description}", CARD_W + CARD_GAP, tooltip=True)}</a>'
+                    for name, project in projects[row::row_count])
+            for row in range(row_count)]
     return "<pre>" + "\n".join(rows) + "</pre>"
 
 
@@ -410,7 +419,7 @@ def grid_html(blocks, upstreams):
     return "<p>" + "".join(re.sub(r"^<(\w+)", "<\\1\n", tile) for tile in tiles) + "</p>"
 
 
-def readme_md(columns, upstreams, shares):
+def readme_md(projects, row_count, columns, upstreams, shares):
     stack = ". ".join(f"{label}: {', '.join(name for name, _ in items)}" for label, items in STACK)
     snake = (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{IMAGES}snake-dark.svg">'
              f'<img src="{IMAGES}snake.svg" width="100%" align="top" '
@@ -421,10 +430,15 @@ def readme_md(columns, upstreams, shares):
         f"<samp>{MOTTO}</samp>",
         INTRO,
         picture("stack", stack, "100%"),
-        picture("section-projects", "Projects", "100%"),
-        shelf_html(),
-        f"FitTrack downloads · [Windows portable v0.4.0]({FITTRACK_RELEASES}/v0.4.0) · "
-        f"[Android prerelease v0.4.0-android.1]({FITTRACK_RELEASES}/v0.4.0-android.1)",
+    ]
+    if projects:
+        blocks.extend([picture("section-projects", "Projects", "100%"), shelf_html(projects, row_count)])
+        for name, project in projects:
+            if project.downloads:
+                links = [f"[{label}](https://github.com/{USER}/{name}/releases/{path})"
+                         for label, path in project.downloads]
+                blocks.append(" · ".join([f"{name} downloads", *links]))
+    blocks += [
         picture("section-forks", "Forks", "100%"),
         grid_html(grid_blocks(columns), upstreams),
         picture("section-languages", "Languages", "100%"),
@@ -520,7 +534,7 @@ def fork_status(name):
         comparison = get(
             f"https://api.github.com/repos/{USER}/{name}/compare/"
             f"{urllib.parse.quote(repo['default_branch'], safe='')}..."
-            f"{urllib.parse.quote(head, safe=':')}")
+            f"{urllib.parse.quote(head, safe=':')}?per_page=1")
         behind = comparison["ahead_by"]
         if not isinstance(behind, int) or isinstance(behind, bool) or behind < 0:
             raise ValueError("invalid upstream commit count")
@@ -551,9 +565,9 @@ def language_shares(repos):
 
 def render(owned):
     repos = public_projects(owned)
-    for name, _, _ in PROJECTS:
-        if name not in repos:
-            raise ValueError(f"{name} is not a public non-fork repository of {USER}")
+    names = {repo["id"]: name for name, repo in repos.items()}
+    projects = [(names[rid], project) for rid, project in PROJECTS.items() if rid in names]
+    row_count = min(2, len(projects))
     shares = language_shares(repos.values())
     columns = fork_columns({r["name"] for r in owned
                             if r.get("private") is False and r.get("fork") is True
@@ -569,8 +583,9 @@ def render(owned):
     for theme, t in THEMES.items():
         outputs[f"name-{theme}.svg"] = render_name(t)
         outputs[f"stack-{theme}.svg"] = render_stack(t)
-        project_hint = "SCROLL →" if len(PROJECTS) > 2 else ""
-        outputs[f"section-projects-{theme}.svg"] = render_section("Projects", len(PROJECTS), project_hint, t)
+        if projects:
+            project_hint = "SCROLL →" if len(projects) > 2 else ""
+            outputs[f"section-projects-{theme}.svg"] = render_section("Projects", len(projects), project_hint, t)
         outputs[f"section-forks-{theme}.svg"] = render_section(
             "Forks", len(fork_names), f"COMMITS BEHIND UPSTREAM · {today}", t, hint_icon="arrow-down")
         outputs[f"section-languages-{theme}.svg"] = render_section(
@@ -578,17 +593,17 @@ def render(owned):
         outputs[f"languages-{theme}.svg"] = render_languages(shares, t)
         outputs[f"section-contributions-{theme}.svg"] = render_section(
             "GitHub Contributions", None, "LAST 12 MONTHS", t)
-        for i, (name, area, desc) in enumerate(PROJECTS):
-            gap_below = i % SHELF_ROWS < SHELF_ROWS - 1
+        for i, (name, project) in enumerate(projects):
+            gap_below = i % row_count < row_count - 1
             outputs[f"projects/{name}-{theme}.svg"] = render_project(
-                name, area, desc, repos[name], gap_below, t)
+                name, project.area, project.description, repos[name], gap_below, t)
         for block_index, (_, block) in enumerate(blocks):
             for title, forks in block:
                 outputs[f"forks/_{slug(title)}-{theme}.svg"] = render_fork_heading(
                     title, len(forks), HEADING_H[block_index > 0], t)
                 for name in forks:
                     outputs[f"forks/{name}-{theme}.svg"] = render_fork(name, behind[name], t)
-    readme = readme_md(columns, upstreams, shares)
+    readme = readme_md(projects, row_count, columns, upstreams, shares)
     if f"{IMAGES}forks/blank.svg" in readme:
         outputs["forks/blank.svg"] = svg(TILE_W, 1, "", "")
     return outputs, readme

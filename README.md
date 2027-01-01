@@ -11,11 +11,13 @@ I work on hardware, signal and power integrity, and detector data analysis with 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-projects-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-projects-light.svg" width="100%" align="top" alt="Projects"></picture>
 
 <pre><a
-href="https://github.com/LinZzzzJ/FitTrack"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/FitTrack-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/FitTrack-light.svg" width="248" title="FitTrack: Local-first meal, workout, and body logs with AI assistance and trend charts." align="top" alt="FitTrack: Local-first meal, workout, and body logs with AI assistance and trend charts."></picture></a>
+href="https://github.com/LinZzzzJ/Probe"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/Probe-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/Probe-light.svg" width="248" title="Probe: Find PCB test points, check readings and trace faults with guided measurements." align="top" alt="Probe: Find PCB test points, check readings and trace faults with guided measurements."></picture></a>
 <a
-href="https://github.com/LinZzzzJ/signal-weekly"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/signal-weekly-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/signal-weekly-light.svg" width="248" title="signal-weekly: Chinese tech digest and weekly GitHub Trending ranked by new stars." align="top" alt="signal-weekly: Chinese tech digest and weekly GitHub Trending ranked by new stars."></picture></a></pre>
+href="https://github.com/LinZzzzJ/Balance"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/Balance-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/Balance-light.svg" width="248" title="Balance: A local-first health journal for meals, workouts and body trends with AI assistance." align="top" alt="Balance: A local-first health journal for meals, workouts and body trends with AI assistance."></picture></a></pre>
 
-FitTrack downloads · [Windows portable v0.4.0](https://github.com/LinZzzzJ/FitTrack/releases/tag/v0.4.0) · [Android prerelease v0.4.0-android.1](https://github.com/LinZzzzJ/FitTrack/releases/tag/v0.4.0-android.1)
+Probe downloads · [Windows portable](https://github.com/LinZzzzJ/Probe/releases/latest)
+
+Balance downloads · [Windows portable v0.4.0](https://github.com/LinZzzzJ/Balance/releases/tag/v0.4.0) · [Android prerelease v0.4.0-android.1](https://github.com/LinZzzzJ/Balance/releases/tag/v0.4.0-android.1)
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-forks-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-forks-light.svg" width="100%" align="top" alt="Forks"></picture>
 
@@ -39,7 +41,7 @@ FitTrack downloads · [Windows portable v0.4.0](https://github.com/LinZzzzJ/FitT
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-languages-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-languages-light.svg" width="100%" align="top" alt="Languages"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/languages-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/languages-light.svg" width="100%" align="top" alt="Languages by code size: Python, Svelte, TypeScript, CSS, HTML, Java, PowerShell, Other"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/languages-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/languages-light.svg" width="100%" align="top" alt="Languages by code size: Python, TypeScript, Svelte, CSS, HTML, Java, C#, Other"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-contributions-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-contributions-light.svg" width="100%" align="top" alt="GitHub Contributions"></picture>
 

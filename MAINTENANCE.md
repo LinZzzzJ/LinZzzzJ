@@ -28,9 +28,13 @@ The skills rows retain the existing languages, SQLite, hardware platforms and
 workflow tools, remove PowerShell, Svelte, FastAPI, ECharts, HDF5 and Windows, and
 add PI/SI simulation, high-speed signals, PCIe, USB and MIPI. Do not add private
 research links or experimental information. The selected public projects are
-**FitTrack** and **signal-weekly**. The profile repository itself stays excluded.
-The FitTrack download links in `readme_md` identify the stable Windows release
-and the Android prerelease.
+**Probe** and **Balance**. The profile repository itself stays excluded.
+`PROJECTS` is keyed by GitHub repository ID (see `gh api repos/OWNER/REPO --jq .id`).
+Cards and release links use the current name from the public repository list.
+Renames follow the ID; projects that leave the public list disappear together
+with their downloads. If none remain, the Projects section is omitted.
+Probe links to its latest Windows release. Balance links to its stable Windows
+release and Android prerelease.
 
 The **Forks** section uses the reference project's display rules. `FORKS` maps
 category names to this account's fork repository names, in display order. The
