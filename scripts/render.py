@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Render the profile README and themed SVG assets into dist/.
 
-Adapted from ../zeroherolin/scripts/render.py: same 840px canvas, typography,
-project shelf, section rules, language chart and four-column fork tile layout.
 Only Python's standard library is required. GITHUB_TOKEN is optional locally.
 The asset manifest includes the separately generated contribution snakes.
 """
 
+import base64
 import json
 import math
 import os
@@ -24,8 +23,8 @@ from xml.sax.saxutils import escape
 
 USER = "LinZzzzJ"
 NAME = "LinZzzzJ"
-MOTTO = "Think Deep. Automate the Rest."
-INTRO = "I work on hardware, signal and power integrity, and detector data analysis with MATLAB and Python."
+MOTTO = "Make complexity feel simple."
+INTRO = "Hardware engineer and independent developer."
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "assets" / "icons" / "mono"
 BUILD = ROOT / "dist"
@@ -36,24 +35,25 @@ TZ = timezone(timedelta(hours=8))
 
 WIDTH = 840  # canvas of full-width images, about the width of a profile README
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
-SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
+SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'Noto Sans',sans-serif"
 
+# Selected work is resolved by repository ID so renames keep the same artwork.
 @dataclass(frozen=True)
 class Highlight:
-    area: str
-    description: str
+    artwork: str
+    lines: tuple[str, str]
     downloads: tuple[tuple[str, str], ...]
 
+    @property
+    def description(self):
+        return " ".join(self.lines)
 
-# GitHub repository IDs survive renames. Resolve names only from public projects.
+
 PROJECTS = {
-    1519777041: Highlight(  # Probe
-        "Hardware", "Find PCB test points, check readings and trace faults with guided measurements.",
-        (("Windows portable", "latest"),)),
-    1426006424: Highlight(  # Balance
-        "App", "A local-first health journal for meals, workouts and body trends with AI assistance.",
-        (("Windows portable v0.4.0", "tag/v0.4.0"),
-         ("Android prerelease v0.4.0-android.1", "tag/v0.4.0-android.1"))),
+    1519777041: Highlight("probe", ("Trace faults on a PCB,", "one reading at a time."),
+                         (("Windows", "latest"),)),
+    1426006424: Highlight("balance", ("Meals, workouts and", "weight in one journal."),
+                         (("Windows", "tag/v0.4.0"), ("Android preview", "tag/v0.4.0-android.1"))),
 }
 
 # Each category is a column; four categories form a block. Learning and
@@ -64,25 +64,15 @@ FORKS = [
 ]
 ROW_MAJOR = ("Learning", "Uncategorized")
 
-# Compact hardware-focused skills; application dependencies stay with the project.
-STACK = [
-    ("Languages", [("MATLAB", "#e16737"), ("Python", "#3572A5"),
-                   ("TypeScript", "#3178c6"), ("JavaScript", "#f1e05a"),
-                   ("HTML", "#e34c26"), ("CSS", "#663399")]),
-    ("Tools & data", [("SQLite", "database"), ("Git", "git"), ("Node.js", "nodejs")]),
-    ("Hardware", [("ARM", "chip"), ("FPGA", "fpga"), ("Linux", "linux"),
-                  ("Hardware", "circuit")]),
-    ("Signal & power", [("SI Simulation", "signal"), ("PI Simulation", "power"),
-                        ("High-Speed Signals", "signal"), ("Signal integrity", "signal"),
-                        ("Power design", "power")]),
-    ("Interfaces", [("PCIe", "bus"), ("USB", "bus"), ("MIPI", "bus")]),
+EXPERTISE = [
+    ("Hardware", "Signal & power integrity", "PCB bring-up"),
+    ("Software", "Python & TypeScript", "Desktop & web apps"),
+    ("Data", "Detector signals", "MATLAB & Python"),
 ]
 
 THEMES = {
-    "light": {"fg": "#1f2328", "muted": "#59636e", "faint": "#8c959f", "line": "#d1d9e0",
-              "page": "#ffffff", "card": ("#ffffff", 1)},
-    "dark": {"fg": "#f0f6fc", "muted": "#9198a1", "faint": "#656c76", "line": "#3d444d",
-             "page": "#0d1117", "card": ("#000000", .36)},
+    "light": {"fg": "#1d1d1f", "muted": "#575760", "faint": "#8c959f", "line": "#d1d9e0"},
+    "dark": {"fg": "#f5f5f7", "muted": "#a9acb6", "faint": "#656c76", "line": "#3d444d"},
 }
 
 # github-linguist colors; anything missing falls back to gray.
@@ -101,49 +91,9 @@ COLORS = {
 OTHER = "#8c959f"
 TOP_LANGUAGES = 7
 
-# Helvetica advance widths (1/1000 em) for printable ASCII, to wrap sans text;
-# full-width characters use one em. Platform fonts differ a little, so
-# wrapping keeps SLACK in reserve. Monospace text is taken as 0.6 em per glyph.
-_ADVANCE = dict(zip(
-    " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~",
-    [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
-     556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
-     1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
-     667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
-     333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
-     556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584]))
-SLACK = 1.1
-
-
-def sans_width(text, size):
-    return sum(1000 if unicodedata.east_asian_width(c) in ("W", "F")
-               else _ADVANCE.get(c, 556) for c in text) * size / 1000
-
-
 def mono_width(text, size, spacing=0):
     return sum((size if unicodedata.east_asian_width(c) in ("W", "F")
                 else 0.6 * size) + spacing for c in text)
-
-
-def wrap(content, size, width, max_lines):
-    # Split CJK characters separately: unlike English, they need no spaces.
-    tokens = re.findall(r"[^\s\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff]+|[^\x00-\x7f]|\s+", content)
-    lines, line = [], ""
-    for token in tokens:
-        candidate = line + token
-        if line and sans_width(candidate.rstrip(), size) * SLACK > width:
-            lines.append(line.rstrip())
-            line = token.lstrip()
-        else:
-            line = candidate
-    if line.strip():
-        lines.append(line.rstrip())
-    if len(lines) > max_lines:
-        lines = lines[:max_lines]
-        while lines[-1] and sans_width(lines[-1] + "…", size) * SLACK > width:
-            lines[-1] = lines[-1][:-1].rstrip()
-        lines[-1] += "…"
-    return lines
 
 
 def fit(text, size, width, min_size):
@@ -194,30 +144,66 @@ def rule(x0, x1, y, t):
     return f'<path d="M {x0:.1f} {y} H {x1:.1f}" stroke="{t["line"]}"/>'
 
 
-# -- header --------------------------------------------------------------------
+# -- profile -------------------------------------------------------------------
+
+def label(x, y, content, size, fill, weight=400, spacing=0, anchor="middle"):
+    return text(x, y, content, size, fill, "s", anchor, weight, spacing)
+
 
 def render_name(t):
-    return svg(WIDTH, 58, NAME, text(-2, 46, NAME, 44, t["fg"], cls="s", weight="700", spacing=-1))
+    # A changing family of Bézier curves leaves the wordmark clear at the centre.
+    defs = """<linearGradient id="signal">
+    <stop stop-color="#51c5ff" stop-opacity="0"/>
+    <stop offset=".3" stop-color="#007aff"/>
+    <stop offset=".65" stop-color="#7662f6"/>
+    <stop offset="1" stop-color="#a187ff" stop-opacity="0"/>
+    </linearGradient>"""
+    waves = []
+    for i in range(31):
+        u = i / 30
+        waves.append(f'<path d="M0 {79+u*34:.1f} C70 {78-u*145:.1f} 76 {208-u*42:.1f} 139 96 '
+                     f'S212 {66+u*125:.1f} 281 {91-u*14:.1f}"/>')
+    ribbon = '<g transform="scale(.89 1)">' + "".join(waves) + '</g>'
+    body = [
+        '<g stroke="url(#signal)" stroke-width=".95" fill="none" opacity=".72">',
+        ribbon, f'<g transform="translate(840 192) rotate(180)">{ribbon}</g>', '</g>',
+        label(420, 116, NAME, 72, t["fg"], 700, -4),
+        label(420, 204, MOTTO, 39, t["fg"], 600, -1.6),
+        label(420, 248, INTRO, 25, t["muted"], 400, -.45),
+    ]
+    return svg(WIDTH, 300, NAME, "\n".join(body), defs)
 
 
 def render_stack(t):
-    row_h, label_w, gap = 32, 112, 24
-    body = [rule(0, WIDTH, 0.5, t)]
-    for r, (label, items) in enumerate(STACK):
-        base = 21 + r * row_h
-        body.append(text(0, base, label.upper(), 10, t["faint"], weight="700", spacing=1.5))
-        x = label_w
-        for name, glyph in items:
-            if glyph.startswith("#"):
-                body.append(swatch(x, base - 9, 9, glyph, t))
-            else:
-                body.append(icon(glyph, x - 1, base - 10.5, 12, t["muted"]))
-            body.append(text(x + 17, base, name, 12, t["fg"]))
-            x += 17 + mono_width(name, 12) + gap
-        if x - gap > WIDTH:
-            raise ValueError(f"stack row {label!r} is {x - gap:.0f}px wide, over {WIDTH}")
-        body.append(rule(0, WIDTH, (r + 1) * row_h + 0.5, t))
-    return svg(WIDTH, len(STACK) * row_h + 1, "Languages and tooling", "\n".join(body))
+    body = []
+    for i, (title, first, second) in enumerate(EXPERTISE):
+        x = 140 + i * 280
+        body.extend([label(x, 61, title, 25, t["fg"], 600, -.8),
+                     label(x, 98, first, 19, t["muted"], spacing=-.35),
+                     label(x, 126, second, 19, t["muted"], spacing=-.35)])
+    return svg(WIDTH, 165, "Expertise", "\n".join(body))
+
+
+def render_activity(t, activity):
+    body = [label(0, 48, "Activity", 33, t["fg"], 600, -1.2, "start")]
+    if activity:
+        stamp = datetime.fromisoformat(activity["updatedAt"].replace("Z", "+00:00")).astimezone(TZ)
+        day = activity["days"][-1]
+        date = datetime.fromisoformat(day["date"]).strftime("%b %d")
+        stats = [(activity["contributions"], "Contributions"), (activity["activeDays"], "Active days"),
+                 (day["count"], f"On {date}")]
+        for i, (value, title) in enumerate(stats):
+            x = 140 + 280 * i
+            body.extend([label(x, 126, f"{value:,}", 46, t["fg"], 600, -2),
+                         label(x, 158, title, 20, t["muted"], spacing=-.4)])
+        hint = stamp.strftime("Past year  ·  %b %d, %H:%M UTC+8")
+    else:
+        hint = "Past year"
+    body.append(label(WIDTH, 46, hint, 18, t["muted"], anchor="end"))
+    title = "GitHub activity"
+    if activity:
+        title += ": " + ", ".join(f"{value} {name}" for value, name in stats)
+    return svg(WIDTH, 180 if activity else 60, title, "\n".join(body))
 
 
 # -- section titles ------------------------------------------------------------
@@ -244,47 +230,40 @@ def render_section(title, count, hint, t, hint_icon=None):
 
 # -- project cards -------------------------------------------------------------
 
-CARD_W, CARD_H, CARD_GAP = 236, 141, 12
-
-
-def render_project(name, area, desc, repo, gap_below, t):
-    """Name and description; under a rule, language, stars and forks as on
-    GitHub's pinned repositories, with the area aligned to the right."""
-    lang = repo.get("language")
-    color = COLORS.get(lang, OTHER) if lang else OTHER
-    x1, y1 = CARD_W - 0.5, CARD_H - 0.5
-    left, right = 18, CARD_W - 18
-    # A faint wash of the language color fades out halfway down the card.
-    defs = (f'<linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">'
-            f'<stop offset="0" stop-color="{color}" stop-opacity=".1"/>'
-            f'<stop offset=".55" stop-color="{color}" stop-opacity="0"/></linearGradient>')
-    frame = f'x="0.5" y="0.5" width="{x1 - 0.5}" height="{y1 - 0.5}" rx="8"'
-    fill, opacity = t["card"]  # a veil, so dark cards sit a shade below the tray in every dark theme
-    body = [f'<rect {frame} fill="{fill}" fill-opacity="{opacity}"/>',
-            f'<rect {frame} fill="url(#wash)" stroke="{t["line"]}"/>']
-    label, size = fit(name, 15, right - left, 11)
-    body.append(text(left, 32, label, size, t["fg"], weight="600"))
-    for i, line in enumerate(wrap(desc, 12, right - left, 3)):
-        body.append(text(left, 54 + i * 17, line, 12, t["muted"], cls="s"))
-    body.append(rule(left, right, 102.5, t))
-
-    base, x, gap = 122, left, 10
-    if lang:
-        body.append(swatch(x, base - 8, 8, color, t))
-        body.append(text(x + 14, base, lang, 11, t["muted"]))
-        x += 14 + mono_width(lang, 11) + gap
-    for key, glyph in (("stargazers_count", "star"), ("forks_count", "repo-forked")):
-        count = repo.get(key, 0)
-        if count:
-            body.append(icon(glyph, x, base - 10, 12, t["faint"]))
-            body.append(text(x + 16, base, str(count), 11, t["muted"]))
-            x += 16 + mono_width(str(count), 11) + gap
-    caps = area.upper()
-    if x - gap + 12 > right - mono_width(caps, 10, 1.2):
-        warn(f"{name}: language, stars and forks run into the area label")
-    body.append(text(right, base, caps, 10, t["muted"], anchor="end", spacing=1.2))
-    height = CARD_H + (CARD_GAP if gap_below else 0)
-    return svg(CARD_W + CARD_GAP, height, f"{name}: {desc}", "\n".join(body), defs)
+def render_project(name, project):
+    probe = project.artwork == "probe"
+    base, glow = ("#07152d", "#3989f8") if probe else ("#eff5eb", "#90cbae")
+    ink, accent = ("#ffffff", "#93ceff") if probe else ("#11352c", "#036348")
+    artwork = ROOT / "assets" / "showcase" / f"{project.artwork}.webp"
+    encoded = base64.b64encode(artwork.read_bytes()).decode("ascii")
+    defs = f"""<clipPath id="panel"><rect width="840" height="400" rx="30"/></clipPath>
+    <clipPath id="screen"><rect width="494" height="350" rx="14"/></clipPath>
+    <radialGradient id="glow" cx=".9" cy=".78" r=".86">
+      <stop stop-color="{glow}"/><stop offset="1" stop-color="{base}"/>
+    </radialGradient>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="200%">
+      <feDropShadow dy="20" stdDeviation="22" flood-color="#061b30" flood-opacity=".32"/>
+    </filter>"""
+    size = min(60, 530 / len(name))
+    title, _ = fit(name, max(28, size), 291, 28)
+    body = [
+        '<g clip-path="url(#panel)">',
+        '<rect width="840" height="400" fill="url(#glow)"/>',
+        '<g transform="translate(362 47) rotate(-4 247 175)">',
+        '<rect width="494" height="350" rx="14" fill="white" filter="url(#shadow)"/>',
+        '<image width="494" height="350" preserveAspectRatio="xMidYMid slice" '
+        f'clip-path="url(#screen)" href="data:image/webp;base64,{encoded}"/>',
+        '<rect width="494" height="350" rx="14" stroke="#ffffff" stroke-opacity=".6" fill="none"/>',
+        '</g>',
+        label(42, 153, title, max(28, size), ink, 700, -2.4, "start"),
+        label(44, 204, project.lines[0], 26, ink, 400, -.65, "start"),
+        label(44, 238, project.lines[1], 26, ink, 400, -.65, "start"),
+        label(44, 306, "View project", 22, accent, 500, -.4, "start"),
+        f'<path d="M188 305l13-13m-12 0h12v12" fill="none" stroke="{accent}" '
+        'stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>',
+        '</g>',
+    ]
+    return svg(WIDTH, 400, f"{name}: {project.description}", "\n".join(body), defs)
 
 
 # -- fork cards ------------------------------------------------------------------
@@ -370,16 +349,6 @@ def picture(path, alt, width=None, tooltip=False):
             f'<img src="{IMAGES}{path}-light.svg"{extra} align="top" alt="{attr(alt)}"></picture>')
 
 
-def shelf_html(projects, row_count):
-    # Inside <pre> whitespace shows: each shelf row is one line, and tags only
-    # break lines inside themselves.
-    rows = ["".join(f'<a\nhref="https://github.com/{USER}/{name}">'
-                    f'{picture(f"projects/{name}", f"{name}: {project.description}", CARD_W + CARD_GAP, tooltip=True)}</a>'
-                    for name, project in projects[row::row_count])
-            for row in range(row_count)]
-    return "<pre>" + "\n".join(rows) + "</pre>"
-
-
 def slug(title):
     return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
 
@@ -419,37 +388,35 @@ def grid_html(blocks, upstreams):
     return "<p>" + "".join(re.sub(r"^<(\w+)", "<\\1\n", tile) for tile in tiles) + "</p>"
 
 
-def readme_md(projects, row_count, columns, upstreams, shares):
-    stack = ". ".join(f"{label}: {', '.join(name for name, _ in items)}" for label, items in STACK)
+def readme_md(projects, columns, upstreams, shares):
     snake = (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{IMAGES}snake-dark.svg">'
              f'<img src="{IMAGES}snake.svg" width="100%" align="top" '
              'alt="Animated snake following the GitHub contribution calendar"></picture>')
     blocks = [
         "<!-- Generated by scripts/render.py; edit that instead. -->",
-        picture("name", NAME, "100%"),
-        f"<samp>{MOTTO}</samp>",
-        INTRO,
-        picture("stack", stack, "100%"),
+        picture("name", f"{NAME} — {MOTTO} {INTRO}", "100%"),
     ]
-    if projects:
-        blocks.extend([picture("section-projects", "Projects", "100%"), shelf_html(projects, row_count)])
-        for name, project in projects:
-            if project.downloads:
-                links = [f"[{label}](https://github.com/{USER}/{name}/releases/{path})"
-                         for label, path in project.downloads]
-                blocks.append(" · ".join([f"{name} downloads", *links]))
-    blocks += [
+    downloads = []
+    for name, project in projects:
+        url = f"https://github.com/{USER}/{name}"
+        blocks.append(f'<a href="{url}"><img src="{IMAGES}projects/{name}.svg" width="100%" '
+                      f'alt="{attr(name + ": " + project.description)}"></a>')
+        for platform, path in project.downloads:
+            downloads.append(f'[{name} · {platform}]({url}/releases/{path})')
+    expertise = ". ".join(f"{title}: {first}, {second}" for title, first, second in EXPERTISE)
+    summary = "GitHub contributions over the past year"
+    blocks += [picture("stack", expertise, "100%"), picture("activity", summary, "100%"), snake]
+    if downloads:
+        blocks.extend(["<details><summary>Downloads</summary>", " &nbsp; · &nbsp; ".join(downloads), "</details>"])
+    blocks.extend([
+        "<details><summary>Languages &amp; forks</summary>",
+        picture("languages", "Languages by code size: " + (", ".join(lang for lang, _ in shares) or "no public data"), "100%"),
         picture("section-forks", "Forks", "100%"),
         grid_html(grid_blocks(columns), upstreams),
-        picture("section-languages", "Languages", "100%"),
-        picture("languages", "Languages by code size: " + (", ".join(lang for lang, _ in shares) or "no public data"), "100%"),
-        picture("section-contributions", "GitHub Contributions", "100%"),
-        snake,
-    ]
+        "</details>",
+    ])
     return "\n\n".join(blocks) + "\n"
 
-
-# -- GitHub API ----------------------------------------------------------------
 
 def get(url, attempts=4):
     """GET a GitHub API URL as JSON, retrying network errors, 5xx and rate limits."""
@@ -563,11 +530,10 @@ def language_shares(repos):
     return shares
 
 
-def render(owned):
+def render(owned, activity=None):
     repos = public_projects(owned)
     names = {repo["id"]: name for name, repo in repos.items()}
     projects = [(names[rid], project) for rid, project in PROJECTS.items() if rid in names]
-    row_count = min(2, len(projects))
     shares = language_shares(repos.values())
     columns = fork_columns({r["name"] for r in owned
                             if r.get("private") is False and r.get("fork") is True
@@ -579,31 +545,21 @@ def render(owned):
     behind = {name: count for name, (_, count) in statuses.items()}
     blocks = grid_blocks(columns)
     today = datetime.now(TZ).strftime("%Y-%m-%d")
-    outputs = {}
+    outputs = {f"projects/{name}.svg": render_project(name, project) for name, project in projects}
     for theme, t in THEMES.items():
         outputs[f"name-{theme}.svg"] = render_name(t)
         outputs[f"stack-{theme}.svg"] = render_stack(t)
-        if projects:
-            project_hint = "SCROLL →" if len(projects) > 2 else ""
-            outputs[f"section-projects-{theme}.svg"] = render_section("Projects", len(projects), project_hint, t)
+        outputs[f"activity-{theme}.svg"] = render_activity(t, activity)
         outputs[f"section-forks-{theme}.svg"] = render_section(
             "Forks", len(fork_names), f"COMMITS BEHIND UPSTREAM · {today}", t, hint_icon="arrow-down")
-        outputs[f"section-languages-{theme}.svg"] = render_section(
-            "Languages", None, f"BY CODE SIZE · {len(repos)} REPOS", t)
         outputs[f"languages-{theme}.svg"] = render_languages(shares, t)
-        outputs[f"section-contributions-{theme}.svg"] = render_section(
-            "GitHub Contributions", None, "LAST 12 MONTHS", t)
-        for i, (name, project) in enumerate(projects):
-            gap_below = i % row_count < row_count - 1
-            outputs[f"projects/{name}-{theme}.svg"] = render_project(
-                name, project.area, project.description, repos[name], gap_below, t)
         for block_index, (_, block) in enumerate(blocks):
             for title, forks in block:
                 outputs[f"forks/_{slug(title)}-{theme}.svg"] = render_fork_heading(
                     title, len(forks), HEADING_H[block_index > 0], t)
                 for name in forks:
                     outputs[f"forks/{name}-{theme}.svg"] = render_fork(name, behind[name], t)
-    readme = readme_md(projects, row_count, columns, upstreams, shares)
+    readme = readme_md(projects, columns, upstreams, shares)
     if f"{IMAGES}forks/blank.svg" in readme:
         outputs["forks/blank.svg"] = svg(TILE_W, 1, "", "")
     return outputs, readme
@@ -611,7 +567,9 @@ def render(owned):
 
 def main():
     # Finish API requests and rendering before replacing local generated files.
-    outputs, readme = render(owned_repos())
+    snapshot = BUILD / "public-data.json"
+    activity = json.loads(snapshot.read_text()) if os.environ.get("GITHUB_ACTIONS") == "true" else None
+    outputs, readme = render(owned_repos(), activity)
     BUILD.mkdir(parents=True, exist_ok=True)
     for rel, content in outputs.items():
         path = BUILD / rel

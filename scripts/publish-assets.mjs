@@ -1,4 +1,4 @@
-import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { readFile, readdir, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -29,7 +29,17 @@ export async function publishAssets({ cwd = process.cwd(), dist = resolve(cwd, '
   const documents = [];
   for (const file of files) {
     const bytes = await readFile(join(dist, file));
-    const text = bytes.toString('utf8');
+    let text = bytes.toString('utf8');
+    // Only the two product banners may embed reviewed, local screenshot bytes.
+    if (file.startsWith('projects/') && text.includes('data:image/webp;base64,')) {
+      const dir = join(cwd, 'assets', 'showcase');
+      for (const name of await readdir(dir)) {
+        if (!name.endsWith('.webp')) continue;
+        const image = await readFile(join(dir, name));
+        if (image.toString('ascii', 0, 4) !== 'RIFF' || image.toString('ascii', 8, 12) !== 'WEBP') continue;
+        text = text.replace(`href="data:image/webp;base64,${image.toString('base64')}"`, '');
+      }
+    }
     if (bytes.length > 5 * 1024 * 1024 || !/<svg\b/i.test(text) || /<script\b|<foreignObject\b|\bonload\s*=|(?:href|src)\s*=\s*["'](?:https?:|data:)/i.test(text)) {
       throw new Error(`Invalid or externally linked generated SVG: ${file}`);
     }

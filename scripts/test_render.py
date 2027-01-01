@@ -30,8 +30,8 @@ class ProfileRenderingTests(unittest.TestCase):
     def test_profile_repository_never_appears_in_project_cards(self):
         with patch.object(render, "get", return_value={"Python": 1}), patch.object(render, "warn"):
             outputs, readme = render.render([repo(), repo("Probe", language="TypeScript")])
-        self.assertIn("projects/Balance-light.svg", outputs)
-        self.assertIn("projects/Probe-light.svg", outputs)
+        self.assertIn("projects/Balance.svg", outputs)
+        self.assertIn("projects/Probe.svg", outputs)
         self.assertNotIn("projects/LinZzzzJ", readme)
         self.assertNotIn('href="https://github.com/LinZzzzJ/LinZzzzJ"', readme)
 
@@ -40,16 +40,17 @@ class ProfileRenderingTests(unittest.TestCase):
                  repo("Probe", private=True)]
         with patch.object(render, "language_shares", return_value=[]), patch.object(render, "warn"):
             outputs, readme = render.render(owned)
-        self.assertIn("projects/Renamed-light.svg", outputs)
+        self.assertIn("projects/Renamed.svg", outputs)
         self.assertIn("/Renamed/releases/tag/v0.4.0", readme)
         self.assertNotIn("Balance", readme)
         self.assertNotIn("Probe", readme)
-        self.assertIn(">1</text>", outputs["section-projects-light.svg"])
+        self.assertEqual([f for f in outputs if f.startswith("projects/")], ["projects/Renamed.svg"])
 
     def test_no_highlights_keeps_other_sections_and_manifest_consistent(self):
         with patch.object(render, "get", return_value={"Python": 1}), patch.object(render, "warn"):
             outputs, readme = render.render([repo("Other")])
-        self.assertNotIn("section-projects", readme)
+        self.assertNotIn("projects/", readme)
+        self.assertNotIn("Downloads", readme)
         self.assertNotIn("/releases/", readme)
         self.assertIn("languages-light.svg", readme)
         references = set(re.findall(re.escape(render.IMAGES) + r'([^"\s<>]+\.svg)', readme))
@@ -81,7 +82,7 @@ class ProfileRenderingTests(unittest.TestCase):
         references = set(re.findall(re.escape(render.IMAGES) + r'([^"\s<>]+\.svg)', readme))
         self.assertEqual(references, set(outputs) | set(render.SNAKES))
         self.assertEqual(readme.count(render.MOTTO), 1)
-        self.assertIn(f'alt="{render.NAME}"', readme)
+        self.assertIn(f'alt="{render.NAME} — {render.MOTTO}', readme)
         self.assertIn(f'>{render.NAME}</text>', outputs["name-light.svg"])
         self.assertIn(f'>{render.NAME}</text>', outputs["name-dark.svg"])
         self.assertIn(f"https://github.com/{render.USER}/Balance", readme)
@@ -89,58 +90,40 @@ class ProfileRenderingTests(unittest.TestCase):
         self.assertNotIn("zeroherolin", readme)
         self.assertNotIn("stats-", readme)
         self.assertNotIn("mailto:", readme)
-        self.assertNotIn("SCROLL", outputs["section-projects-light.svg"])
         self.assertNotIn('width="25%"', readme)
         self.assertIn("COMMITS BEHIND", outputs["section-forks-light.svg"])
         self.assertNotIn("forks/blank.svg", outputs)
         self.assertNotIn("forks/_ai-agents-light.svg", outputs)
-        self.assertEqual(readme.count("<pre>"), 1)
-        self.assertNotIn("</a>\n</pre>", readme)
+        self.assertNotIn("<pre>", readme)
+        self.assertLess(readme.index("projects/Probe.svg"), readme.index("projects/Balance.svg"))
+        self.assertLess(readme.index("snake.svg"), readme.index("<details>"))
+        self.assertEqual(readme.count("<details>"), readme.count("</details>"))
         for name, content in outputs.items():
             root = ET.fromstring(content)
             self.assertGreater(float(root.attrib["height"]), 0, name)
-            if not name.startswith("projects/"):
-                continue
-            descriptions = root.findall('.//{*}text[@class="s"]')
-            self.assertLessEqual(len(descriptions), 3)
-            for element in descriptions:
-                self.assertLessEqual(render.sans_width(element.text, 12) * render.SLACK, 200)
+            if name.startswith("projects/"):
+                self.assertEqual(root.get("width"), "840")
+                self.assertTrue(root.find(".//{*}image").get("href").startswith("data:image/webp;base64,"))
 
-    def test_stack_has_real_glyphs_and_no_overflow_in_both_themes(self):
-        skills = {name for _, items in render.STACK for name, _ in items}
-        self.assertEqual(skills, {
-            "MATLAB", "Python", "TypeScript", "JavaScript", "HTML", "CSS", "SQLite",
-            "ARM", "FPGA", "Linux", "Hardware", "Signal integrity", "Power design",
-            "Git", "Node.js", "PI Simulation", "SI Simulation", "High-Speed Signals",
-            "PCIe", "USB", "MIPI"
-        })
+    def test_activity_date_follows_the_calendar_even_after_local_midnight(self):
+        data = {"updatedAt": "2026-12-31T17:00:00Z", "contributions": 81, "activeDays": 15,
+                "days": [{"date": "2026-12-31", "count": 9}]}
         for theme in render.THEMES.values():
-            content = render.render_stack(theme)
-            root = ET.fromstring(content)
-            for element in root.findall(".//{*}text"):
-                end = float(element.attrib["x"]) + render.mono_width(
-                    element.text or "", float(element.attrib["font-size"]),
-                    float(element.attrib.get("letter-spacing", 0)))
-                self.assertLessEqual(end, render.WIDTH)
-            for label, items in render.STACK:
-                for name, glyph in items:
-                    self.assertIn(name.replace("&", "&amp;"), content)
-                    if not glyph.startswith("#"):
-                        self.assertIn("<path", render.icon(glyph, 0, 0, 12, theme["muted"]))
-        self.assertEqual(render.sans_width("真实", 12), 24)
-        lines = render.wrap(render.MOTTO, 12, 100, 10)
-        self.assertEqual(" ".join(lines), render.MOTTO)
-        self.assertTrue(all(render.sans_width(line, 12) * render.SLACK <= 100 for line in lines))
+            root = ET.fromstring(render.render_activity(theme, data))
+            labels = [e.text for e in root.findall(".//{*}text")]
+            self.assertEqual(labels[1:7], ["81", "Contributions", "15", "Active days", "9", "On Dec 31"])
+            self.assertIn("Jan 01, 01:00 UTC+8", labels[-1])
+            self.assertNotIn("Active days", render.render_activity(theme, None))
 
     def test_empty_languages_and_xml_escaping(self):
         svg = render.render_languages([], render.THEMES["light"])
         self.assertIn("No public language data", svg)
         ET.fromstring(svg)
-        svg = render.render_project("A&B", "App", '<unsafe> & "safe"', repo(), False,
-                                    render.THEMES["dark"])
+        project = render.Highlight("probe", ('<unsafe> & "safe"', "PCB"), ())
+        svg = render.render_project("A&B", project)
         ET.fromstring(svg)
         self.assertIn("&lt;unsafe&gt;", svg)
-        self.assertIn("#3d444d", svg)
+        self.assertIn("A&amp;B", svg)
 
     def test_api_failure_does_not_replace_previous_generated_files(self):
         with tempfile.TemporaryDirectory() as directory:

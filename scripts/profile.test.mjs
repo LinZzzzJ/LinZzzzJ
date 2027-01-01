@@ -76,8 +76,7 @@ test('atomic Git publication preserves main and old assets on failure; identical
     git(['init', '--bare', remote]); git(['init', '--initial-branch=main']);
     git(['config', 'user.name', 'Fixture']); git(['config', 'user.email', 'fixture@example.invalid']);
     const assets = [...SNAKE_ASSETS, 'name-light.svg', 'name-dark.svg',
-      'projects/Balance-light.svg', 'projects/Balance-dark.svg',
-      'projects/Probe-light.svg', 'projects/Probe-dark.svg',
+      'projects/Balance.svg', 'projects/Probe.svg',
       'forks/_ai-agents-light.svg', 'forks/_ai-agents-dark.svg',
       'forks/_vibecoding-app-light.svg', 'forks/_vibecoding-app-dark.svg',
       'forks/dsh-purge-light.svg', 'forks/dsh-purge-dark.svg',
@@ -94,6 +93,12 @@ test('atomic Git publication preserves main and old assets on failure; identical
     await mkdir(join(dist, 'forks'));
     const fixture = '<svg xmlns="http://www.w3.org/2000/svg"><text>public fixture</text></svg>\n';
     for (const name of assets) await writeFile(join(dist, name), fixture);
+    const showcase = join(work, 'assets', 'showcase');
+    await mkdir(showcase, { recursive: true });
+    const screenshot = await readFile(new URL('../assets/showcase/balance.webp', import.meta.url));
+    await writeFile(join(showcase, 'balance.webp'), screenshot);
+    const banner = data => fixture.replace('</svg>', `<image href="data:image/webp;base64,${data}"/></svg>`);
+    await writeFile(join(dist, 'projects/Balance.svg'), banner(screenshot.toString('base64')));
     await writeFile(join(dist, 'assets.json'), JSON.stringify(assets));
     // Old cards and intermediate metadata must never enter the published tree.
     await writeFile(join(dist, 'stats-light.svg'), fixture);
@@ -110,9 +115,11 @@ test('atomic Git publication preserves main and old assets on failure; identical
     assert.equal(git(['--git-dir=' + remote, 'rev-parse', 'output']), first.commit);
     assert.equal(await readFile(join(work, 'README.md'), 'utf8'), readme);
     await writeFile(join(dist, 'snake.svg'), fixture);
-    await rm(join(dist, 'projects/Balance-dark.svg'));
+    await writeFile(join(dist, 'projects/Balance.svg'), banner('YWJj'));
+    await assert.rejects(publishAssets({ cwd: work, dist }), /Invalid/);
+    await rm(join(dist, 'projects/Balance.svg'));
     await assert.rejects(publishAssets({ cwd: work, dist }), /ENOENT/);
-    await writeFile(join(dist, 'projects/Balance-dark.svg'), fixture);
+    await writeFile(join(dist, 'projects/Balance.svg'), fixture);
     await writeFile(join(dist, 'assets.json'), JSON.stringify(assets.filter(file => file !== 'name-dark.svg')));
     await assert.rejects(publishAssets({ cwd: work, dist }), /README references/);
     await writeFile(join(dist, 'assets.json'), JSON.stringify([...assets, '../secret.svg']));

@@ -10,6 +10,7 @@ on:
       - '.github/workflows/profile.yml'
       - 'scripts/**'
       - 'assets/icons/**'
+      - 'assets/showcase/**'
       - 'package.json'
 
 permissions:
@@ -47,8 +48,8 @@ jobs:
           github_user_name: ${{ env.GITHUB_LOGIN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           outputs: |
-            dist/snake.svg?color_snake=%237c3aed
-            dist/snake-dark.svg?palette=github-dark&color_snake=%23a78bfa
+            dist/snake.svg?color_snake=%237c3aed&color_dots=%23edf0f5,%23bbdcff,%2379b5ff,%23397eed,%23294ec4
+            dist/snake-dark.svg?palette=github-dark&color_snake=%23b5a2ff&color_dots=%231e2736,%23214c8b,%233577cf,%2360a5fa,%23b5dcff
       - name: Recheck activity visibility before publishing
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,12 +1,12 @@
 # Maintaining this profile
 
-This is the source of LinZzzzJ's GitHub profile README. The layout is adapted from
-`~/projects/zeroherolin`: the same 840px SVG canvas, typography, light/dark palettes,
-section rules, project shelf, language chart and four-column fork tiles.
+This is the source of LinZzzzJ's GitHub profile README. The profile has a compact wordmark, signal ribbon, curated product panels,
+expertise summary and contribution overview. Project artwork lives under
+`assets/showcase/` and is embedded in the generated SVG banners.
 
 ## Editing and previewing
 
-Edit the profile copy, `STACK`, `PROJECTS` and `FORKS` in `scripts/render.py`, then run:
+Edit the profile copy, `EXPERTISE`, `PROJECTS` and `FORKS` in `scripts/render.py`, then run:
 
 ```sh
 python3 scripts/render.py
@@ -22,19 +22,22 @@ the ignored `dist/` directory. README image URLs point to the `output` branch, s
 new visuals become visible on GitHub after the workflow publishes them. Local
 SVGs can be opened directly for inspection.
 
-The name is **LinZzzzJ**. The motto is **Think Deep. Automate the Rest.** The
-introduction covers hardware, signal and power integrity, and detector data analysis.
-The skills rows retain the existing languages, SQLite, hardware platforms and
-workflow tools, remove PowerShell, Svelte, FastAPI, ECharts, HDF5 and Windows, and
-add PI/SI simulation, high-speed signals, PCIe, USB and MIPI. Do not add private
-research links or experimental information. The selected public projects are
-**Probe** and **Balance**. The profile repository itself stays excluded.
-`PROJECTS` is keyed by GitHub repository ID (see `gh api repos/OWNER/REPO --jq .id`).
-Cards and release links use the current name from the public repository list.
-Renames follow the ID; projects that leave the public list disappear together
-with their downloads. If none remain, the Projects section is omitted.
-Probe links to its latest Windows release. Balance links to its stable Windows
-release and Android prerelease.
+The name is **LinZzzzJ**. The motto is **Make complexity feel simple.** The
+introduction identifies a hardware engineer and independent developer. The three
+expertise groups cover hardware, software and detector data. Selected products are
+**Probe** and **Balance**, shown with real screenshots and their own blue and green
+visual styles. `PROJECTS` is keyed by GitHub repository ID (see
+`gh api repos/OWNER/REPO --jq .id`). Cards and downloads use the current name from
+the public repository list, so a rename follows its ID and a private project
+disappears. Projects with downloads collect their release links in a details section.
+
+The activity panel shows the trailing-year contribution total and active days from
+the workflow's validated GitHub snapshot, the last date in that calendar, and the
+snapshot time in China Standard Time. Local renders omit the numbers; the workflow
+loads the validated snapshot from `dist/public-data.json` after collection.
+The contribution snake retains both output URLs and receives blue-purple colors
+that match the header artwork. Downloads and language/fork details are collapsed
+at the end of the public profile.
 
 The **Forks** section uses the reference project's display rules. `FORKS` maps
 category names to this account's fork repository names, in display order. The
@@ -80,9 +83,10 @@ profile images and README, generates both contribution snakes using
 It then publishes the complete SVG set to `output` and commits README changes to
 `main`. README-only bot commits do not trigger the workflow again.
 
-Images are stored beneath `assets/` on `output`. Both existing snake URLs remain
-unchanged (`assets/snake.svg`, `assets/snake-dark.svg`), including their purple
-snake colors. The old statistics cards are no longer generated or published.
+Images are stored beneath `assets/` on `output`. The publisher permits embedded
+WebP images in project SVGs only when they match a file in `assets/showcase/`.
+Probe uses its STM32 demo board; Balance uses a crop of its public demo dashboard.
+Use sample data only when refreshing these screenshots.
 
 The publisher reads `dist/assets.json`, verifies that it matches the generated
 README's image references, validates every listed SVG, and updates the output
@@ -96,7 +100,7 @@ and intermediate API responses are never published.
   repositories, excluding the profile repository. The largest seven languages
   are shown individually and the remainder as **Other**. Empty language data
   displays an empty state; failed API requests stop generation.
-- Project card numbers and fork synchronization statuses use current public
+- Project links and fork synchronization statuses use current public
   repository data. The daily run discovers new public forks automatically;
   running the workflow manually displays them sooner.
 - The snake follows the trailing-year contribution calendar. Private activity,
