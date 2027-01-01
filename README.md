@@ -6,6 +6,8 @@
 
 <a href="https://github.com/LinZzzzJ/Balance"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/Balance.svg" width="100%" alt="Balance: Meals, workouts and weight in one journal."></a>
 
+<a href="https://github.com/LinZzzzJ/Focus"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/projects/Focus.svg" width="100%" alt="Focus: A weekly look at tech and open source."></a>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/stack-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/stack-light.svg" width="100%" align="top" alt="Hardware: Signal &amp; power integrity, PCB bring-up. Software: Python &amp; TypeScript, Desktop &amp; web apps. Data: Detector signals, MATLAB &amp; Python"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/activity-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/activity-light.svg" width="100%" align="top" alt="GitHub contributions over the past year"></picture>

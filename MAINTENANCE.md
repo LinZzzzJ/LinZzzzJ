@@ -25,8 +25,8 @@ SVGs can be opened directly for inspection.
 The name is **LinZzzzJ**. The motto is **Make complexity feel simple.** The
 introduction identifies a hardware engineer and independent developer. The three
 expertise groups cover hardware, software and detector data. Selected products are
-**Probe** and **Balance**, shown with real screenshots and their own blue and green
-visual styles. `PROJECTS` is keyed by GitHub repository ID (see
+**Probe**, **Balance** and **Focus**, shown with real screenshots in blue, green
+and violet. `PROJECTS` is keyed by GitHub repository ID (see
 `gh api repos/OWNER/REPO --jq .id`). Cards and downloads use the current name from
 the public repository list, so a rename follows its ID and a private project
 disappears. Projects with downloads collect their release links in a details section.
@@ -85,8 +85,10 @@ It then publishes the complete SVG set to `output` and commits README changes to
 
 Images are stored beneath `assets/` on `output`. The publisher permits embedded
 WebP images in project SVGs only when they match a file in `assets/showcase/`.
-Probe uses its STM32 demo board; Balance uses a crop of its public demo dashboard.
-Use sample data only when refreshing these screenshots.
+Probe uses its STM32 demo board. Balance shows the web dashboard from `c933701`
+with synthetic records in an isolated account. Focus shows the built-in demo
+edition from `9a50bf1`. These screenshots are static: recapture them from current
+source with sample data when the UI changes.
 
 The publisher reads `dist/assets.json`, verifies that it matches the generated
 README's image references, validates every listed SVG, and updates the output

@@ -14,7 +14,7 @@ import render
 
 
 def repo(name="Balance", **overrides):
-    ids = {"Balance": 1426006424, "Probe": 1519777041}
+    ids = {"Balance": 1426006424, "Probe": 1519777041, "Focus": 1442457590}
     return {"name": name, "id": ids.get(name, 1), "private": False, "fork": False,
             "owner": {"login": render.USER}, "language": "Python",
             "stargazers_count": 2, "forks_count": 1, **overrides}
@@ -55,6 +55,14 @@ class ProfileRenderingTests(unittest.TestCase):
         self.assertIn("languages-light.svg", readme)
         references = set(re.findall(re.escape(render.IMAGES) + r'([^"\s<>]+\.svg)', readme))
         self.assertEqual(references, set(outputs) | set(render.SNAKES))
+
+    def test_focus_without_a_release_has_a_project_link_but_no_download_section(self):
+        with patch.object(render, "get", return_value={"TypeScript": 1}), patch.object(render, "warn"):
+            outputs, readme = render.render([repo("Focus")])
+        self.assertIn("projects/Focus.svg", outputs)
+        self.assertIn(f'href="https://github.com/{render.USER}/Focus"', readme)
+        self.assertNotIn("Downloads", readme)
+        self.assertNotIn("/releases/", readme)
 
     def test_public_repo_pagination_and_private_metadata_guard(self):
         with patch.object(render, "get", side_effect=[[repo()] * 100, [repo("Second")]]) as get:

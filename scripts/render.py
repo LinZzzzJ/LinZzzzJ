@@ -42,7 +42,7 @@ SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'Noto Sans',
 class Highlight:
     artwork: str
     lines: tuple[str, str]
-    downloads: tuple[tuple[str, str], ...]
+    downloads: tuple[tuple[str, str], ...] = ()
 
     @property
     def description(self):
@@ -54,6 +54,7 @@ PROJECTS = {
                          (("Windows", "latest"),)),
     1426006424: Highlight("balance", ("Meals, workouts and", "weight in one journal."),
                          (("Windows", "tag/v0.4.0"), ("Android preview", "tag/v0.4.0-android.1"))),
+    1442457590: Highlight("focus", ("A weekly look at tech", "and open source.")),
 }
 
 # Each category is a column; four categories form a block. Learning and
@@ -230,10 +231,16 @@ def render_section(title, count, hint, t, hint_icon=None):
 
 # -- project cards -------------------------------------------------------------
 
+PROJECT_COLORS = {
+    # Background, highlight, text, link.
+    "probe": ("#07152d", "#3989f8", "#ffffff", "#93ceff"),
+    "balance": ("#eff5eb", "#90cbae", "#11352c", "#036348"),
+    "focus": ("#141124", "#7559ce", "#ffffff", "#c8baff"),
+}
+
+
 def render_project(name, project):
-    probe = project.artwork == "probe"
-    base, glow = ("#07152d", "#3989f8") if probe else ("#eff5eb", "#90cbae")
-    ink, accent = ("#ffffff", "#93ceff") if probe else ("#11352c", "#036348")
+    base, glow, ink, accent = PROJECT_COLORS[project.artwork]
     artwork = ROOT / "assets" / "showcase" / f"{project.artwork}.webp"
     encoded = base64.b64encode(artwork.read_bytes()).decode("ascii")
     defs = f"""<clipPath id="panel"><rect width="840" height="400" rx="30"/></clipPath>

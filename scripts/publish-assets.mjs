@@ -30,7 +30,7 @@ export async function publishAssets({ cwd = process.cwd(), dist = resolve(cwd, '
   for (const file of files) {
     const bytes = await readFile(join(dist, file));
     let text = bytes.toString('utf8');
-    // Only the two product banners may embed reviewed, local screenshot bytes.
+    // Only product banners may embed reviewed, local screenshot bytes.
     if (file.startsWith('projects/') && text.includes('data:image/webp;base64,')) {
       const dir = join(cwd, 'assets', 'showcase');
       for (const name of await readdir(dir)) {
