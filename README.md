@@ -22,7 +22,7 @@
 
 <details><summary>Languages &amp; forks</summary>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/languages-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/languages-light.svg" width="100%" align="top" alt="Languages by code size: Python, TypeScript, Svelte, CSS, HTML, Java, C#, Other"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/languages-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/languages-light.svg" width="100%" align="top" alt="Languages by code size: Python, TypeScript, Svelte, CSS, C#, HTML, Java, Other"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-forks-dark.svg"><img src="https://raw.githubusercontent.com/LinZzzzJ/LinZzzzJ/output/assets/section-forks-light.svg" width="100%" align="top" alt="Forks"></picture>
 
